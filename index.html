@@ -11,6 +11,9 @@
     <h4 class="mb-3 text-center">Join Our List</h4>
     <form id="emailForm">
       <div class="mb-3">
+        <input type="text" id="nameInput" class="form-control" placeholder="Your name (optional)" />
+      </div>
+      <div class="mb-3">
         <input type="email" id="emailInput" class="form-control" placeholder="Enter your email" required />
       </div>
       <button type="submit" id="submitBtn" class="btn btn-primary w-100">Submit</button>
@@ -21,12 +24,14 @@
   <script>
     const RENDER_API_URL = 'https://email-backend-4.onrender.com/api/subscribe';
     const form = document.getElementById('emailForm');
+    const nameInput = document.getElementById('nameInput');
     const emailInput = document.getElementById('emailInput');
     const submitBtn = document.getElementById('submitBtn');
     const statusMsg = document.getElementById('statusMsg');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const name = nameInput.value.trim();
       const email = emailInput.value.trim();
 
       submitBtn.disabled = true;
@@ -37,7 +42,7 @@
         const response = await fetch(RENDER_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email })
+          body: JSON.stringify({ name, email })
         });
 
         const result = await response.json();
@@ -52,7 +57,7 @@
         }
       } catch (err) {
         statusMsg.className = 'mt-3 text-center small text-danger';
-        statusMsg.textContent = 'Server is waking up or unreachable. Try again in a moment.';
+        statusMsg.textContent = 'Server is waking up or unreachable: ' + (err && err.message ? err.message : 'Try again in a moment.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit';
